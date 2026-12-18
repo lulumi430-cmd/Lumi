@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 02｜語法點簡報製作提示詞生成器</title>
+    <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .nav-back { display: inline-block; margin-bottom: 1.5rem; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .nav-back:hover { text-decoration: underline; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin-bottom: 0.5rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-teal { background: #0d9488; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-outline { background: #fff; color: #2563eb; border: 1px solid #2563eb; margin-left: 0.5rem; }
+    .btn-outline:hover { background: #eff6ff; }
+    .output-box { margin-top: 1.5rem; background: #f1f5f9; padding: 1.25rem; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 0.95rem; color: #0f172a; background: #fff; padding: 1rem; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .tag-adv { background: #ccfbf1; color: #115e59; }
+</style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="nav-back">← 返回整合系統首頁</a>
+    <span class="tag">基礎工具 02</span>
+    <h1>語法點簡報製作提示詞生成器</h1>
+    <p class="subtitle">針對華語教學核心句型，自動建立符合「情境導入 → 結構公式 → 偏誤預防 → 階梯式練習」的教學簡報指令。</p>
+
+    <div class="row">
+        <div class="form-group">
+            <label>目標語法點／句型</label>
+            <input type="text" id="grammarInput" value="連……都／也……">
+        </div>
+        <div class="form-group">
+            <label>教學對象程度</label>
+            <select id="levelInput">
+                <option value="初級（A1-A2）">初級（A1-A2）</option>
+                <option value="中級（B1-B2）" selected>中級（B1-B2）</option>
+                <option value="高級（C1-C2）">高級（C1-C2）</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group">
+        <label>語法功能與語用說明</label>
+        <input type="text" id="funcInput" value="強調極端例子，表達說話者主觀上的驚訝或誇張語氣">
+    </div>
+    <div class="form-group">
+        <label>常見外籍生偏誤提醒（選填）</label>
+        <input type="text" id="errorInput" value="否定句時容易漏掉「也/都」，或將「連」放在主語後面位置錯誤">
+    </div>
+    <button class="btn" onclick="generatePrompt()">生成語法簡報提示詞</button>
+
+    <div class="output-box">
+        <div class="output-header">
+            <strong>生成的語法教學簡報指令：</strong>
+            <button class="btn btn-outline" onclick="copyText()">一鍵複製指令</button>
+        </div>
+        <pre id="resultText"></pre>
+    </div>
+</div>
+<script>
+function generatePrompt() {
+    const grammar = document.getElementById('grammarInput').value.trim();
+    const level = document.getElementById('levelInput').value;
+    const func = document.getElementById('funcInput').value.trim();
+    const err = document.getElementById('errorInput').value.trim();
+
+    const prompt = `請你擔任專業對外華語語法教學專家，為「${level}」學生設計一份【${grammar}】語法教學簡報大綱。
+
+【語法核心功能】：${func}
+【常見學習者偏誤】：${err}
+
+請依照「認知發現法（Inductive Approach）」設計以下 6 頁簡報內容：
+- 第 1 頁（情境故事導入）：建立一個生動的生活小故事或圖片情境，自然帶出 3 句包含「${grammar}」的對話，引導學生觀察規律。
+- 第 2 頁（句型結構公式）：用視覺化色塊拆解肯定式、否定式與疑問式的語序公式（標明主語、賓語、動詞位置）。
+- 第 3 頁（語義與語用限制）：說明使用此句型時的語氣條件與限制。
+- 第 4 頁（偏誤診斷室）：設計 2 題「病句修改（✕ vs ○）」，針對「${err}」進行對比解析。
+- 第 5 頁（機械與半開放練習）：提供 3 題句型改寫或提示詞造句練習。
+- 第 6 頁（交際任務活動）：設計一個雙人互動情境任務，要求學生必須使用「${grammar}」完成溝通。
+
+請使用繁體中文撰寫，語氣清晰專業，適合直接轉換成教學簡報。`;
+    document.getElementById('resultText').textContent = prompt;
+}
+function copyText() {
+    navigator.clipboard.writeText(document.getElementById('resultText').textContent);
+    alert('已複製語法簡報指令！');
+}
+generatePrompt();
+</script>
+</body>
+</html>

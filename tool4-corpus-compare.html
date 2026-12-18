@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 04｜教材比對資料庫與等級查詢</title>
+    <style>
+        
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .nav-back { display: inline-block; margin-bottom: 1.5rem; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .nav-back:hover { text-decoration: underline; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin-bottom: 0.5rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-teal { background: #0d9488; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-outline { background: #fff; color: #2563eb; border: 1px solid #2563eb; margin-left: 0.5rem; }
+    .btn-outline:hover { background: #eff6ff; }
+    .output-box { margin-top: 1.5rem; background: #f1f5f9; padding: 1.25rem; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 0.95rem; color: #0f172a; background: #fff; padding: 1rem; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .tag-adv { background: #ccfbf1; color: #115e59; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.92rem; }
+        th, td { border: 1px solid #cbd5e1; padding: 0.65rem; text-align: left; }
+        th { background: #eff6ff; color: #1e3a8a; }
+        tr:nth-child(even) { background: #f8fafc; }
+        .ext-links { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .ext-btn { background: #0f172a; color: #fff; text-decoration: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.88rem; font-weight: 600; }
+        .ext-btn:hover { background: #334155; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="nav-back">← 返回整合系統首頁</a>
+    <span class="tag">基礎工具 04</span>
+    <h1>教材比對資料庫與等級查詢</h1>
+    <p class="subtitle">快速檢索詞彙在《臺灣華語文能力基準 (TBCL)》與《當代中文課程》之等級分佈，並提供官方語料庫直達通道。</p>
+
+    <div class="ext-links">
+        <a href="https://coct.naer.edu.tw/TBCL/" target="_blank" class="ext-btn">🔗 國教院 TBCL 能力基準查詢系統</a>
+        <a href="https://dict.revised.moe.edu.tw/" target="_blank" class="ext-btn">🔗 教育部重編國語辭典修訂本</a>
+        <a href="https://www.tocfl.edu.tw/" target="_blank" class="ext-btn">🔗 華語文能力測驗 (TOCFL) 詞表</a>
+    </div>
+
+    <div class="row">
+        <div class="form-group">
+            <label>關鍵字即時篩選（輸入生詞或詞性）</label>
+            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="例如：方便、影響、環境、動詞...">
+        </div>
+        <div class="form-group">
+            <label>TBCL 級別篩選</label>
+            <select id="levelFilter" onchange="filterTable()">
+                <option value="">全部級別</option>
+                <option value="第1級">第 1 級</option>
+                <option value="第2級">第 2 級</option>
+                <option value="第3級">第 3 級</option>
+                <option value="第4級">第 4 級</option>
+            </select>
+        </div>
+    </div>
+
+    <table id="corpusTable">
+        <thead>
+            <tr>
+                <th>生詞</th>
+                <th>漢語拼音</th>
+                <th>詞性</th>
+                <th>TBCL 等級</th>
+                <th>《當代中文課程》冊別</th>
+                <th>教學搭配建議</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>方便</td><td>fāngbiàn</td><td>狀態動詞</td><td>第1級</td><td>第一冊 L7</td><td>交通方便、很方便</td></tr>
+            <tr><td>習慣</td><td>xíguàn</td><td>名詞/動詞</td><td>第2級</td><td>第二冊 L3</td><td>習慣生活、好習慣</td></tr>
+            <tr><td>環境</td><td>huánjìng</td><td>名詞</td><td>第2級</td><td>第二冊 L10</td><td>保護環境、生活環境</td></tr>
+            <tr><td>影響</td><td>yǐngxiǎng</td><td>動詞/名詞</td><td>第3級</td><td>第三冊 L2</td><td>受到影響、產生影響</td></tr>
+            <tr><td>羨慕</td><td>xiànmù</td><td>狀態動詞</td><td>第3級</td><td>第三冊 L6</td><td>羨慕別人、真令人羨慕</td></tr>
+            <tr><td>壓力</td><td>yālì</td><td>名詞</td><td>第3級</td><td>第三冊 L8</td><td>工作壓力、減輕壓力</td></tr>
+            <tr><td>猶豫</td><td>yóuyù</td><td>狀態動詞</td><td>第4級</td><td>第四冊 L1</td><td>猶豫不決、毫不猶豫</td></tr>
+            <tr><td>溝通</td><td>gōutōng</td><td>動詞</td><td>第3級</td><td>第三冊 L11</td><td>互相溝通、溝通不良</td></tr>
+            <tr><td>經驗</td><td>jīngyàn</td><td>名詞</td><td>第2級</td><td>第二冊 L14</td><td>工作經驗、累積經驗</td></tr>
+            <tr><td>效率</td><td>xiàolǜ</td><td>名詞</td><td>第4級</td><td>第四冊 L5</td><td>提高效率、工作效率</td></tr>
+        </tbody>
+    </table>
+</div>
+<script>
+function filterTable() {
+    const kw = document.getElementById('searchInput').value.toLowerCase();
+    const lvl = document.getElementById('levelFilter').value;
+    const rows = document.querySelectorAll('#corpusTable tbody tr');
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const matchKw = text.includes(kw);
+        const matchLvl = lvl === '' || row.cells[3].textContent.includes(lvl);
+        row.style.display = (matchKw && matchLvl) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>

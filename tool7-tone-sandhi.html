@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自創工具 B｜聲調變調與輕聲連讀標註器</title>
+    <style>
+        
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .nav-back { display: inline-block; margin-bottom: 1.5rem; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .nav-back:hover { text-decoration: underline; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin-bottom: 0.5rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-teal { background: #0d9488; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-outline { background: #fff; color: #2563eb; border: 1px solid #2563eb; margin-left: 0.5rem; }
+    .btn-outline:hover { background: #eff6ff; }
+    .output-box { margin-top: 1.5rem; background: #f1f5f9; padding: 1.25rem; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 0.95rem; color: #0f172a; background: #fff; padding: 1rem; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .tag-adv { background: #ccfbf1; color: #115e59; }
+
+        .token-list { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+        .token { border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.75rem 1rem; background: #fff; text-align: center; min-width: 85px; }
+        .token.changed { border: 2px solid #0d9488; background: #f0fdfa; }
+        .token .char { font-size: 1.5rem; font-weight: bold; }
+        .token .rule { font-size: 0.8rem; color: #0f766e; font-weight: 600; margin-top: 0.25rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="nav-back">← 返回整合系統首頁</a>
+    <span class="tag tag-adv">進階自創工具 B｜解決 L2 語音連讀痛點</span>
+    <h1>聲調變調與輕聲連讀標註器</h1>
+    <p class="subtitle">輸入教學例句，系統自動偵測「一、不」變調及高頻輕聲詞彙，生成視覺化語音提醒卡。</p>
+
+    <div class="form-group">
+        <label>輸入華語句子：</label>
+        <input type="text" id="sentInput" value="我一點也不想去買東西，我們一起休息吧！">
+    </div>
+    <button class="btn btn-teal" onclick="analyzeTone()">分析變調與連讀規則</button>
+
+    <div class="output-box">
+        <strong>語音變調視覺化分析結果（綠框標示為實際口語需變調之字）：</strong>
+        <div class="token-list" id="tokenArea"></div>
+    </div>
+</div>
+<script>
+const fourthToneChars = new Set(['去','看','要','是','不','對','會','賣','問','忘','做','坐','用','在','到','大','快','慢','貴','累','餓','怕','愛','錯','換','送','放','借','試']);
+const neutralWords = ['東西','休息','我們','你們','他們','媽媽','爸爸','哥哥','姐姐','弟弟','妹妹','先生','漂亮','明白','客氣','喜歡','認識','知道','什麼','怎麼'];
+
+function analyzeTone() {
+    const text = document.getElementById('sentInput').value.trim();
+    const area = document.getElementById('tokenArea');
+    area.innerHTML = '';
+
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1] || '';
+        const pair = ch + next;
+        const prevPair = (text[i - 1] || '') + ch;
+
+        let rule = '本調讀出';
+        let changed = false;
+
+        if (ch === '不') {
+            if (fourthToneChars.has(next)) {
+                rule = '變讀二聲 (bú)';
+                changed = true;
+            } else {
+                rule = '維持四聲 (bù)';
+            }
+        } else if (ch === '一') {
+            if (fourthToneChars.has(next)) {
+                rule = '變讀二聲 (yí)';
+                changed = true;
+            } else if (next && !'，。！？、 '.includes(next)) {
+                rule = '變讀四聲 (yì)';
+                changed = true;
+            }
+        } else if (['吧','嗎','呢','啊','的','得','地','了','著','過'].includes(ch)) {
+            rule = '語氣/結構輕聲';
+            changed = true;
+        } else if (neutralWords.includes(prevPair)) {
+            rule = '詞彙後字輕聲';
+            changed = true;
+        }
+
+        if ('，。！？、 '.includes(ch)) continue;
+
+        area.innerHTML += `
+            <div class="token ${changed ? 'changed' : ''}">
+                <div class="char">${ch}</div>
+                <div class="rule">${rule}</div>
+            </div>
+        `;
+    }
+}
+analyzeTone();
+</script>
+</body>
+</html>

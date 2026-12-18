@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 01｜生詞簡報製作提示詞生成器</title>
+    <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .nav-back { display: inline-block; margin-bottom: 1.5rem; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .nav-back:hover { text-decoration: underline; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin-bottom: 0.5rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-teal { background: #0d9488; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-outline { background: #fff; color: #2563eb; border: 1px solid #2563eb; margin-left: 0.5rem; }
+    .btn-outline:hover { background: #eff6ff; }
+    .output-box { margin-top: 1.5rem; background: #f1f5f9; padding: 1.25rem; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 0.95rem; color: #0f172a; background: #fff; padding: 1rem; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .tag-adv { background: #ccfbf1; color: #115e59; }
+</style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="nav-back">← 返回整合系統首頁</a>
+    <span class="tag">基礎工具 01</span>
+    <h1>生詞簡報製作提示詞生成器</h1>
+    <p class="subtitle">輸入目標生詞與教學參數，一鍵生成適用於 Gamma、Canva 或 ChatGPT 的結構化教學簡報大綱指令。</p>
+    
+    <div class="form-group">
+        <label>目標生詞列表（請用頓號或逗號分隔）</label>
+        <input type="text" id="vocabInput" value="羨慕、嫉妒、佩服、驕傲、謙虛">
+    </div>
+    <div class="row">
+        <div class="form-group">
+            <label>學習者程度（TBCL 臺灣華語文能力基準）</label>
+            <select id="levelInput">
+                <option value="第 1-2 級（基礎入門）">第 1-2 級（基礎入門）</option>
+                <option value="第 3 級（進階基礎）" selected>第 3 級（進階基礎）</option>
+                <option value="第 4 級（流利應用）">第 4 級（流利應用）</option>
+                <option value="第 5-7 級（高階精熟）">第 5-7 級（高階精熟）</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>課程主題情境</label>
+            <input type="text" id="themeInput" value="人際互動與情緒表達">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>教學重點需求</label>
+        <select id="focusInput">
+            <option value="強調近義詞辨析、搭配詞（Collocation）與生活情境例句">近義詞辨析 + 常用搭配詞 + 情境例句</option>
+            <option value="強調漢字部件拆解、筆順記憶口訣與基礎造句">漢字部件記憶 + 基礎生活造句</option>
+            <option value="強調商務職場禮儀與正式/非正式語體對比">職場語體對比 + 角色扮演任務</option>
+        </select>
+    </div>
+    <button class="btn" onclick="generatePrompt()">生成簡報製作提示詞</button>
+
+    <div class="output-box" id="outputArea">
+        <div class="output-header">
+            <strong>生成的 AI 簡報提示詞：</strong>
+            <button class="btn btn-outline" onclick="copyText()">一鍵複製指令</button>
+        </div>
+        <pre id="resultText"></pre>
+    </div>
+</div>
+<script>
+function generatePrompt() {
+    const vocab = document.getElementById('vocabInput').value.trim() || '（未填寫生詞）';
+    const level = document.getElementById('levelInput').value;
+    const theme = document.getElementById('themeInput').value.trim() || '日常生活';
+    const focus = document.getElementById('focusInput').value;
+
+    const prompt = `請你扮演一位資深的對外華語教學（TCFL）課程設計師。
+我需要製作一份針對「${level}」學習者的生詞教學簡報，主題情境為「${theme}」。
+
+【目標生詞】：${vocab}
+【教學設計重點】：${focus}
+
+請為我規劃完整的簡報逐頁大綱（每一頁請標明「投影片標題」、「畫面視覺建議」與「教師講解/板書內容」）：
+1. 第 1 頁（暖身導入）：設計 2 個貼近學習者生活經驗的提問，引出本課主題。
+2. 逐詞教學頁（每個生詞 1 頁）：
+   - 標註繁體中文、漢語拼音與詞性。
+   - 提供簡明易懂的中文釋義（嚴格控制超綱詞，符合 ${level} 程度）。
+   - 列出 2 個最道地的「常用搭配詞」。
+   - 提供 2 個真實語境例句（附互動挖空練習版）。
+3. 綜合辨析與產出活動頁：設計一個配對測驗或情境對話填空任務，讓學生在課堂上立即開口練習。
+
+請以繁體中文輸出，排版清晰，方便我直接匯入簡報生成工具。`;
+    document.getElementById('resultText').textContent = prompt;
+}
+function copyText() {
+    navigator.clipboard.writeText(document.getElementById('resultText').textContent);
+    alert('已複製提示詞到剪貼簿！');
+}
+generatePrompt();
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自創工具 C｜高情境文化與委婉語用改寫器</title>
+    <style>
+        
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .nav-back { display: inline-block; margin-bottom: 1.5rem; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .nav-back:hover { text-decoration: underline; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin-bottom: 0.5rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-teal { background: #0d9488; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-outline { background: #fff; color: #2563eb; border: 1px solid #2563eb; margin-left: 0.5rem; }
+    .btn-outline:hover { background: #eff6ff; }
+    .output-box { margin-top: 1.5rem; background: #f1f5f9; padding: 1.25rem; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 0.95rem; color: #0f172a; background: #fff; padding: 1rem; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .tag-adv { background: #ccfbf1; color: #115e59; }
+
+        .compare-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-top: 1rem; background: #fff; }
+        .bad { color: #dc2626; font-weight: bold; margin-bottom: 0.5rem; }
+        .good { color: #0f766e; font-weight: bold; font-size: 1.1rem; margin: 0.75rem 0; }
+        .note { background: #f8fafc; padding: 0.85rem; border-left: 4px solid #0d9488; font-size: 0.92rem; color: #334155; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="nav-back">← 返回整合系統首頁</a>
+    <span class="tag tag-adv">進階自創工具 C｜解決 L2 跨文化語用痛點</span>
+    <h1>高情境文化與委婉語用改寫器</h1>
+    <p class="subtitle">協助外籍學習者避開母語直譯造成的「禮貌失誤（Pragmatic Failure）」，掌握華人高情境溝通策略。</p>
+
+    <div class="form-group">
+        <label>選擇跨文化交際情境：</label>
+        <select id="sceneSelect" onchange="renderPragmatics()">
+            <option value="0">情境 1：婉拒朋友或同事的聚餐邀約</option>
+            <option value="1">情境 2：向教授或主管請求延後繳交報告</option>
+            <option value="2">情境 3：收到長輩或朋友稱讚時的謙虛回應</option>
+            <option value="3">情境 4：在餐廳或商店提醒店員算錯帳／送錯餐</option>
+        </select>
+    </div>
+
+    <div id="pragmaticsArea"></div>
+</div>
+<script>
+const cases = [
+    {
+        raw: '✕ 學習者直譯句：「我明天不想去吃飯，因為我很累。」',
+        polite: '○ 道地委婉表達：「真不好意思！我明天剛好還有點事要處理，這次可能沒辦法跟你們一起去了，下次我再請大家吃飯！」',
+        analysis: '【語用策略解析】：華人文化屬於「高情境文化」，直接說「不想去」容易讓對方覺得被拒絕而沒面子。標準委婉公式為：<strong>道歉緩衝（真不好意思）＋ 客觀理由（剛好有事）＋ 未來補償承諾（下次再聚）</strong>。'
+    },
+    {
+        raw: '✕ 學習者直譯句：「老師，我明天不能交作業，請給我多兩天。」',
+        polite: '○ 道地委婉表達：「老師您好，不好意思打擾您。因為這週資料整理比預期花時間，不知道能不能請老師通融，讓我延後兩天到週五再繳交呢？」',
+        analysis: '【語用策略解析】：面對上對下的權勢關係（Power Distance），應避免使用祈使句「請給我……」，改用商量問句<strong>「不知道能不能……」、「方便……嗎？」</strong>來降低對對方的壓迫感。'
+    },
+    {
+        raw: '✕ 學習者直譯句：「謝謝，我也覺得我的中文說得非常好。」',
+        polite: '○ 道地委婉表達：「哪裡哪裡，您過獎了！我還有很多地方需要跟大家學習。」',
+        analysis: '【語用策略解析】：受儒家謙遜禮儀影響，面對稱讚時直接全盤接受會顯得不夠謙虛。使用<strong>「哪裡哪裡」、「過獎了」</strong>既能表達感謝，又能展現良好的文化修養。'
+    },
+    {
+        raw: '✕ 學習者直譯句：「你算錯錢了！這不是我點的菜。」',
+        polite: '○ 道地委婉表達：「不好意思，麻煩幫我確認一下，這道菜我們好像沒有點，帳單是不是多算了一筆呢？」',
+        analysis: '【語用策略解析】：指出他人錯誤時，加上模糊限制語（Hedging）如<strong>「好像」、「是不是……呢？」</strong>，能給服務人員留台階，使溝通過程更和諧順暢。'
+    }
+];
+
+function renderPragmatics() {
+    const c = cases[document.getElementById('sceneSelect').value];
+    document.getElementById('pragmaticsArea').innerHTML = `
+        <div class="compare-card">
+            <div class="bad">${c.raw}</div>
+            <div class="good">${c.polite}</div>
+            <div class="note">${c.analysis}</div>
+        </div>
+    `;
+}
+renderPragmatics();
+</script>
+</body>
+</html>

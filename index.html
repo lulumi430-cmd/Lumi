@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智慧華語備課整合系統</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #0d9488;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            padding: 3rem 1.5rem;
+            text-align: center;
+        }
+        header h1 { font-size: 2rem; margin-bottom: 0.5rem; letter-spacing: 1px; }
+        header p { font-size: 1.05rem; opacity: 0.9; max-width: 650px; margin: 0 auto; }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 0.5rem 1.25rem;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .section-title {
+            font-size: 1.35rem;
+            margin: 2rem 0 1rem;
+            padding-left: 0.75rem;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-title.advanced { border-left-color: var(--accent); }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            width: fit-content;
+        }
+        .badge-basic { background: #dbeafe; color: #1e40af; }
+        .badge-adv { background: #ccfbf1; color: #115e59; }
+        
+        .card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+        .card p { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+        
+        .btn-launch {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            background: var(--primary);
+            color: white;
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+        .btn-launch:hover { background: var(--primary-dark); }
+        .card.adv .btn-launch { background: var(--accent); }
+        .card.adv .btn-launch:hover { background: #0f766e; }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AI 智慧華語備課整合系統</h1>
+    <p>一站式數位教學輔助平台｜結合生成式 AI 提示詞工程、語料等級檢索與互動任務單設計，全面減輕華語教師備課負擔。</p>
+</header>
+
+<div class="container">
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterTools('all', this)">全部工具 (8)</button>
+        <button class="filter-btn" onclick="filterTools('basic', this)">基礎必備工具 (5)</button>
+        <button class="filter-btn" onclick="filterTools('adv', this)">進階自創工具 (3)</button>
+    </div>
+
+    <div class="tool-group" data-category="basic">
+        <h2 class="section-title">基礎必備 5 項工具</h2>
+        <div class="grid">
+            <div class="card">
+                <div>
+                    <span class="badge badge-basic">工具 01｜簡報生成</span>
+                    <h3>生詞簡報製作提示詞生成器</h3>
+                    <p>輸入目標生詞與學生程度（TBCL 級別），自動產出包含情境例句、搭配詞與教學步驟的 AI 簡報大綱指令。</p>
+                </div>
+                <a href="tool1-vocab-ppt.html" class="btn-launch" target="_blank">開啟工具 →</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge badge-basic">工具 02｜語法教學</span>
+                    <h3>語法點簡報製作提示詞生成器</h3>
+                    <p>針對特定句型結構，一鍵生成「情境導入 → 結構拆解 → 偏誤對比 → 機械與交際練習」完整簡報提示詞。</p>
+                </div>
+                <a href="tool2-grammar-ppt.html" class="btn-launch" target="_blank">開啟工具 →</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge badge-basic">工具 03｜多模態視覺</span>
+                    <h3>生詞示意表徵圖／影片生成器</h3>
+                    <p>將抽象詞彙或動作動詞轉化為精準的英文繪圖與短片生成提示詞，協助教師快速製作無文字干擾的視覺教具。</p>
+                </div>
+                <a href="tool3-visual-media.html" class="btn-launch" target="_blank">開啟工具 →</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge badge-basic">工具 04｜語料檢索</span>
+                    <h3>教材比對資料庫與等級查詢</h3>
+                    <p>整合國教院臺灣華語文能力基準（TBCL）與主流華語教材詞表檢索，快速檢核生詞與語法點之難易度分級。</p>
+                </div>
+                <a href="tool4-corpus-compare.html" class="btn-launch" target="_blank">開啟工具 →</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge badge-basic">工具 05｜任務型教學</span>
+                    <h3>Information Gap 資訊差工作單生成器</h3>
+                    <p>輸入完整對話或資訊文本，自動挖空並排版生成 Student A 與 Student B 雙欄對照學習單，支援一鍵列印。</p>
+                </div>
+                <a href="tool5-info-gap.html" class="btn-launch" target="_blank">開啟工具 →</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="tool-group" data-category="adv">
+        <h2 class="section-title advanced">進階自創決勝工具（解決 L2 學習痛點）</h2>
+        <div class="grid">
+            <div class="card adv">
+                <div>
+                    <span class="badge badge-adv">自創工具 A｜漢字痛點</span>
+                    <h3>形近字辨析與部件拆解練習器</h3>
+                    <p>針對非漢字圈學生易混淆的形近字（如：買/賣、己/已），自動生成部件拆解提示與視覺化辨析測驗題。</p>
+                </div>
+                <a href="tool6-hanzi-diff.html" class="btn-launch" target="_blank">開啟工具 →</a>
+            </div>
+
+            <div class="card adv">
+                <div>
+                    <span class="badge badge-adv">自創工具 B｜語音痛點</span>
+                    <h3>聲調變調與輕聲連讀標註器</h3>
+                    <p>自動標記「一、不」變調與三聲連讀規則，產生語音朗讀練習卡，協助初學者克服口說洋腔洋調問題。</p>
+                </div>
+                <a href="tool7-tone-sandhi.html" class="btn-launch" target="_blank">開啟工具 →</a>
+            </div>
+
+            <div class="card adv">
+                <div>
+                    <span class="badge badge-adv">自創工具 C｜語用文化痛點</span>
+                    <h3>高情境文化與委婉語用改寫器</h3>
+                    <p>將直譯式「生硬中文」轉化為符合華人社交禮儀的委婉表達（如拒絕、請求），並附上語用得體度解析。</p>
+                </div>
+                <a href="tool8-pragmatics.html" class="btn-launch" target="_blank">開啟工具 →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    華語文數位教學備課系統｜專為對外華語教師設計之開源教學輔助工具集
+</footer>
+
+<script>
+    function filterTools(category, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        document.querySelectorAll('.tool-group').forEach(group => {
+            if (category === 'all' || group.dataset.category === category) {
+                group.classList.remove('hidden');
+            } else {
+                group.classList.add('hidden');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

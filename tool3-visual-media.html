@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 03｜生詞示意表徵圖／影片生成器</title>
+    <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .nav-back { display: inline-block; margin-bottom: 1.5rem; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .nav-back:hover { text-decoration: underline; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin-bottom: 0.5rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-teal { background: #0d9488; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-outline { background: #fff; color: #2563eb; border: 1px solid #2563eb; margin-left: 0.5rem; }
+    .btn-outline:hover { background: #eff6ff; }
+    .output-box { margin-top: 1.5rem; background: #f1f5f9; padding: 1.25rem; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 0.95rem; color: #0f172a; background: #fff; padding: 1rem; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .tag-adv { background: #ccfbf1; color: #115e59; }
+</style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="nav-back">← 返回整合系統首頁</a>
+    <span class="tag">基礎工具 03</span>
+    <h1>生詞示意表徵圖／影片生成器</h1>
+    <p class="subtitle">輸入華語生詞與畫面情境，自動轉換為精準的「無文字干擾（No Text）」英文生圖與短片生成提示詞。</p>
+
+    <div class="row">
+        <div class="form-group">
+            <label>目標華語生詞</label>
+            <input type="text" id="wordInput" value="狼吞虎嚥">
+        </div>
+        <div class="form-group">
+            <label>媒體輸出類型</label>
+            <select id="mediaType">
+                <option value="image">靜態示意圖卡（Image Prompt）</option>
+                <option value="video">動態動作短片（Video Prompt - 5秒循環）</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group">
+        <label>英文視覺畫面描述（人物、動作、表情、場景）</label>
+        <input type="text" id="sceneInput" value="A hungry young student eating a bowl of Taiwanese beef noodles very quickly and messily at a cozy local diner">
+    </div>
+    <div class="form-group">
+        <label>視覺藝術風格</label>
+        <select id="styleInput">
+            <option value="clean flat vector educational illustration, bright warm colors, minimalist background">扁平化教育插畫風格（適合簡報與字卡）</option>
+            <option value="3D Pixar-style cute character animation, expressive facial emotion, soft studio lighting">3D 立體動畫風格（生動誇張、適合動作詞）</option>
+            <option value="realistic candid photography, natural daylight, shallow depth of field">寫實生活攝影風格（適合真實文化情境）</option>
+        </select>
+    </div>
+    <button class="btn" onclick="generateVisual()">生成視覺提示詞</button>
+
+    <div class="output-box">
+        <div class="output-header">
+            <strong>生成的英文多模態提示詞（可直接貼入 Midjourney / Canva / Runway / Kling）：</strong>
+            <button class="btn btn-outline" onclick="copyText()">複製提示詞</button>
+        </div>
+        <pre id="resultText"></pre>
+    </div>
+</div>
+<script>
+function generateVisual() {
+    const word = document.getElementById('wordInput').value.trim();
+    const type = document.getElementById('mediaType').value;
+    const scene = document.getElementById('sceneInput').value.trim();
+    const style = document.getElementById('styleInput').value;
+
+    let prompt = '';
+    if (type === 'image') {
+        prompt = `[Target Vocabulary: ${word}]
+Prompt:
+${scene}, ${style}, clear focal point demonstrating the exact meaning of the action/concept, no text, no letters, no watermark, high resolution, 16:9 aspect ratio --no text words subtitles`;
+    } else {
+        prompt = `[Target Vocabulary Video: ${word}]
+Video Generation Prompt:
+Medium shot, ${scene}, ${style}. Smooth natural motion clearly illustrating the action from start to finish in 5 seconds, static camera, clean background, no text overlays, loopable educational clip.`;
+    }
+    document.getElementById('resultText').textContent = prompt;
+}
+function copyText() {
+    navigator.clipboard.writeText(document.getElementById('resultText').textContent);
+    alert('已複製視覺生成提示詞！');
+}
+generateVisual();
+</script>
+</body>
+</html>

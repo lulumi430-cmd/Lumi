@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 05｜Information Gap 資訊差工作單生成器</title>
+    <style>
+        
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .nav-back { display: inline-block; margin-bottom: 1.5rem; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .nav-back:hover { text-decoration: underline; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin-bottom: 0.5rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-teal { background: #0d9488; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-outline { background: #fff; color: #2563eb; border: 1px solid #2563eb; margin-left: 0.5rem; }
+    .btn-outline:hover { background: #eff6ff; }
+    .output-box { margin-top: 1.5rem; background: #f1f5f9; padding: 1.25rem; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 0.95rem; color: #0f172a; background: #fff; padding: 1rem; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .tag-adv { background: #ccfbf1; color: #115e59; }
+
+        .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+        @media (max-width: 700px) { .sheet-grid { grid-template-columns: 1fr; } }
+        .sheet { border: 2px solid #334155; border-radius: 8px; padding: 1.25rem; background: #fff; }
+        .sheet h3 { background: #1e3a8a; color: #fff; padding: 0.4rem 0.8rem; border-radius: 4px; margin-bottom: 1rem; font-size: 1.05rem; }
+        .sheet.b h3 { background: #0d9488; }
+        .blank { display: inline-block; border-bottom: 2px solid #0f172a; min-width: 85px; text-align: center; color: #2563eb; font-weight: bold; padding: 0 4px; }
+        @media print {
+            .no-print { display: none !important; }
+            .container { border: none; box-shadow: none; max-width: 100%; padding: 0; }
+            .sheet-grid { display: block; }
+            .sheet { page-break-inside: avoid; margin-bottom: 2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="no-print">
+        <a href="index.html" class="nav-back">← 返回整合系統首頁</a>
+        <span class="tag">基礎工具 05</span>
+        <h1>Information Gap 資訊差工作單生成器</h1>
+        <p class="subtitle">將需要挖空的資訊用 <code>[括號]</code> 標記，系統將自動交替分配給 Student A 與 Student B，產出雙人溝通任務單。</p>
+
+        <div class="form-group">
+            <label>任務單標題</label>
+            <input type="text" id="titleInput" value="任務活動：週末旅遊行程規劃">
+        </div>
+        <div class="form-group">
+            <label>完整資訊文本（請用 [ ] 框出要讓學生互相詢問的資訊點）</label>
+            <textarea id="textInput">小明這週末打算去[臺南]旅遊，他決定搭乘[高鐵]去，車票一共花了[1,350]元。他計畫住在[安平區]的一家民宿，第一天晚上要去[花園夜市]吃[牛肉湯]和[棺材板]，第二天上午要去參觀[赤崁樓]。</textarea>
+        </div>
+        <button class="btn" onclick="generateSheets()">生成 A / B 資訊差工作單</button>
+        <button class="btn btn-outline" onclick="window.print()">列印 / 另存為 PDF</button>
+    </div>
+
+    <div class="sheet-grid" id="sheetsArea"></div>
+</div>
+<script>
+function generateSheets() {
+    const title = document.getElementById('titleInput').value.trim();
+    const raw = document.getElementById('textInput').value;
+    
+    let index = 0;
+    const sheetA = raw.replace(/\[(.*?)\]/g, (match, p1) => {
+        index++;
+        return (index % 2 === 1) ? `<span class="blank">(${index}) ________</span>` : `<strong>${p1}</strong>`;
+    });
+
+    index = 0;
+    const sheetB = raw.replace(/\[(.*?)\]/g, (match, p1) => {
+        index++;
+        return (index % 2 === 0) ? `<span class="blank">(${index}) ________</span>` : `<strong>${p1}</strong>`;
+    });
+
+    document.getElementById('sheetsArea').innerHTML = `
+        <div class="sheet a">
+            <h3>Student A 工作單｜${title}</h3>
+            <p style="font-size:0.85rem; color:#64748b; margin-bottom:0.75rem;">請用中文向夥伴提問，完成畫線處的缺漏資訊（不可偷看對方紙張）：</p>
+            <p style="line-height:2.1;">${sheetA}</p>
+        </div>
+        <div class="sheet b">
+            <h3>Student B 工作單｜${title}</h3>
+            <p style="font-size:0.85rem; color:#64748b; margin-bottom:0.75rem;">請用中文向夥伴提問，完成畫線處的缺漏資訊（不可偷看對方紙張）：</p>
+            <p style="line-height:2.1;">${sheetB}</p>
+        </div>
+    `;
+}
+generateSheets();
+</script>
+</body>
+</html>
